@@ -1,0 +1,113 @@
+/* DreamCache demo — vanilla CSS, no external resources. */
+:root {
+  --bg: #10131f;
+  --surface: #1a1e30;
+  --surface-2: #222842;
+  --ink: #eef0ff;
+  --muted: #a7add6;
+  --line: #333a5e;
+  --accent: #8fd0ff;
+  --hit: #3ddc84;
+  --hit-ink: #0c2b1a;
+  --waste: #9aa0b5;
+  --focus: #ffd166;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 1080px; padding: 24px 20px 48px;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+h1 { font-size: 2.2rem; margin: 0 0 4px; letter-spacing: -0.02em; }
+h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.tagline { color: var(--muted); max-width: 62ch; margin: 0 0 10px; }
+.sim-label {
+  display: inline-block; margin: 0; padding: 4px 12px;
+  border: 1px solid var(--accent); border-radius: 999px;
+  color: var(--accent); font-size: 0.85rem; font-weight: 600;
+}
+#loading, .noscript {
+  margin-top: 28px; padding: 20px; border: 1px dashed var(--line);
+  border-radius: var(--radius); background: var(--surface); color: var(--muted);
+}
+.loading-title { color: var(--ink); font-weight: 700; margin-top: 0; }
+.controls {
+  display: flex; flex-wrap: wrap; gap: 20px; align-items: end;
+  margin: 28px 0 16px; padding: 16px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.control { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
+.control label { font-weight: 600; font-size: 0.92rem; }
+.control .help { margin: 0; color: var(--muted); font-size: 0.82rem; max-width: 34ch; }
+select, button {
+  font: inherit; color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
+}
+button { cursor: pointer; font-weight: 600; }
+button:hover, select:hover { border-color: var(--accent); }
+.buttons { flex-direction: row; min-width: 0; }
+input[type="range"] { width: 220px; accent-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.counters {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px; margin-bottom: 16px;
+}
+.counter {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.counter-name { color: var(--muted); font-size: 0.82rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em; }
+.counter-value { font-size: 1.7rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.counter-note { color: var(--muted); font-size: 0.8rem; }
+.stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .stage { grid-template-columns: 1fr; } }
+.panel {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px; min-height: 320px;
+}
+.panel-note { color: var(--muted); font-size: 0.88rem; margin-top: 0; }
+.stream, .dreams { list-style: none; margin: 0; padding: 0; display: flex;
+  flex-direction: column; gap: 8px; }
+.stream li {
+  display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+  background: var(--surface-2); border-radius: 8px; padding: 7px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.stream .key { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92rem; }
+.stream .session { color: var(--muted); font-size: 0.8rem; }
+.badge { font-size: 0.78rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+  white-space: nowrap; }
+.badge-hit { background: var(--hit); color: var(--hit-ink); }
+.badge-origin { border: 1px solid var(--line); color: var(--muted); }
+.dreams { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+.dream {
+  border: 1.5px solid var(--accent); border-radius: 999px;
+  padding: 8px 14px; background: rgba(143, 208, 255, 0.10);
+  box-shadow: 0 0 14px rgba(143, 208, 255, 0.35);
+  font-size: 0.88rem; animation: form 0.45s ease-out;
+}
+.dream .key { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 650; }
+.dream .prob { color: var(--accent); font-variant-numeric: tabular-nums; }
+.dream .status { display: block; font-size: 0.76rem; font-weight: 700; }
+.dream-live .status { color: var(--accent); }
+.dream-popped { border-color: var(--hit); background: rgba(61, 220, 132, 0.16);
+  box-shadow: 0 0 16px rgba(61, 220, 132, 0.45); animation: pop 0.4s ease-out; }
+.dream-popped .status { color: var(--hit); }
+.dream-evaporated { border-color: var(--waste); border-style: dashed;
+  background: transparent; box-shadow: none; color: var(--waste);
+  animation: evaporate 0.6s ease-out; }
+.dream-evaporated .prob, .dream-evaporated .status { color: var(--waste); }
+@keyframes form { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes evaporate { from { opacity: 1; } to { opacity: 0.65; } }
+.how { margin-top: 16px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px; }
+.how ul { margin: 0; padding-left: 20px; color: var(--muted); }
+.how strong { color: var(--ink); }
+footer { color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

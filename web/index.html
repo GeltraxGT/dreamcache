@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamCache — the server dreams your next request</title>
+<meta name="description" content="Live simulation of DreamCache: Markov prediction, budgeted dream precomputation, honest hit-rate and wasted-compute accounting.">
+<link rel="stylesheet" href="dream.css">
+</head>
+<body>
+<header class="masthead">
+  <h1>DreamCache</h1>
+  <p class="tagline">The server dreams your next request, precomputes it during
+  idle time, and serves from the future. Wrong dreams are wasted work — counted.</p>
+  <p class="sim-label" id="sim-label">Simulation — synthetic sessions, real prediction rules</p>
+</header>
+
+<div id="loading" role="status" aria-live="polite">
+  <p class="loading-title">Warming up the predictor…</p>
+  <p>Training an order-2 Markov model on synthetic session history, then
+  streaming live sessions. If this message stays, JavaScript is disabled or
+  failed to load — the simulation needs it; the specification (SPEC.md,
+  DREAM-0001) does not.</p>
+</div>
+<noscript><p class="noscript">JavaScript is off, so the live simulation cannot
+run. The rules it implements are specified in SPEC.md (DREAM-0001) in the
+repository.</p></noscript>
+
+<main id="app" hidden>
+  <section class="controls" aria-label="Simulation controls">
+    <div class="control">
+      <label for="workload">Workload (synthetic)</label>
+      <select id="workload">
+        <option value="shopping" selected>Shopping — funnel to checkout</option>
+        <option value="browsing">Browsing — wandering catalogue</option>
+        <option value="random">Random — adversarial, prediction should fail</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="budget">Dream budget per cycle:
+        <output id="budget-value" for="budget">12 units</output></label>
+      <input type="range" id="budget" min="0" max="40" step="1" value="12"
+             aria-describedby="budget-help">
+      <p class="help" id="budget-help">Hard cap on estimated dream compute per
+      request. 0 disables dreaming. Bigger budget: more hits, more waste.</p>
+    </div>
+    <div class="control buttons">
+      <button type="button" id="pause" aria-pressed="false">Pause</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+  </section>
+
+  <section class="counters" aria-label="Dream accounting counters">
+    <div class="counter"><span class="counter-name">Hit rate</span>
+      <span class="counter-value" id="stat-hit-rate">—</span>
+      <span class="counter-note">requests served from a dream</span></div>
+    <div class="counter"><span class="counter-name">Dream accuracy</span>
+      <span class="counter-value" id="stat-accuracy">—</span>
+      <span class="counter-note">popped ÷ formed</span></div>
+    <div class="counter"><span class="counter-name">Wasted compute</span>
+      <span class="counter-value" id="stat-wasted">—</span>
+      <span class="counter-note">evaporated dream cost</span></div>
+    <div class="counter"><span class="counter-name">Requests</span>
+      <span class="counter-value" id="stat-requests">0</span>
+      <span class="counter-note">real session requests</span></div>
+    <div class="counter"><span class="counter-name">Dreams formed</span>
+      <span class="counter-value" id="stat-formed">0</span>
+      <span class="counter-note">precomputed predictions</span></div>
+    <div class="counter"><span class="counter-name">Popped / evaporated</span>
+      <span class="counter-value"><span id="stat-popped">0</span> /
+        <span id="stat-evaporated">0</span></span>
+      <span class="counter-note">hit vs wasted</span></div>
+  </section>
+
+  <div class="stage">
+    <section class="panel" aria-labelledby="stream-heading">
+      <h2 id="stream-heading">Live sessions</h2>
+      <p class="panel-note">Each row is one real request. “Dream hit” means the
+      response was precomputed before the request arrived.</p>
+      <ol id="stream" class="stream" aria-label="Recent requests, newest first"></ol>
+    </section>
+    <section class="panel" aria-labelledby="dreams-heading">
+      <h2 id="dreams-heading">Dreams</h2>
+      <p class="panel-note">Bubbles are precomputed predictions with their
+      probability. They pop on a hit, evaporate on expiry. Status is written
+      on every bubble, not carried by colour alone.</p>
+      <ul id="dreams" class="dreams" aria-label="Recent dreams, newest first"></ul>
+    </section>
+  </div>
+
+  <section class="how" aria-labelledby="how-heading">
+    <h2 id="how-heading">How to read this</h2>
+    <ul>
+      <li><strong>Prediction:</strong> order-2 Markov model with backoff to
+      order-1, then global popularity; frequent subsequences (support ≥ 3)
+      boost continuations. Trained on synthetic history, then it keeps
+      learning from every live request.</li>
+      <li><strong>Budget:</strong> after each request, top predictions are
+      dreamed greedily while cumulative estimated cost (mean observed cost)
+      fits the budget slider. Actual cost is charged after computing.</li>
+      <li><strong>Honesty:</strong> try the Random workload — prediction
+      should fail there, accuracy should collapse, and wasted compute is
+      shown, not hidden. Full rules: SPEC.md (DREAM-0001).</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>DreamCache · DREAM-0001 · Simulation — synthetic sessions, real prediction rules</p>
+</footer>
+<script src="dream.js"></script>
+</body>
+</html>
