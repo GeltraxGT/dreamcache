@@ -1,0 +1,6 @@
+#!/bin/sh
+# DreamCache CLI wrapper: runs `python3 -m dreamcache` from the repo root
+# regardless of the caller's working directory.
+set -eu
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m dreamcache "$@"
